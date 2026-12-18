@@ -1,6 +1,6 @@
 # Собственная функция: места-кандидаты у магистральных улиц.
-NAME = "Места-кандидаты у магистральных улиц"                                     # Название функции в сервисе.
-MAX_KM = 0.3                                                                      # Порог 300 м: улица в ячейке или у её границы.
+NAME = "Банковские отделения в радиусе 500 м от мест-кандидатов"                                     # Название функции в сервисе.
+RADIUS_M = 500                                                                  # Порог 300 м: улица в ячейке или у её границы.
 
 
 def extension(cells, targets, city):
@@ -8,9 +8,9 @@ def extension(cells, targets, city):
     utm = cells.estimate_utm_crs()                                              # Проекция UTM: расстояния в метрах.
     top = cells[~cells["вне диапазона"]].nlargest(10, "потенциал").to_crs(utm)  # Места-кандидаты.
     shops = targets.to_crs(utm)                                                 # Объекты темы в метрах.
-    top["конкурентов в радиусе"] = [int((shops.distance(c) <= RADIUS_M).sum()) for c in top.centroid]  # Подсчёт.
-    table = top[["потенциал", "конкурентов в радиусе"]].round(2).reset_index(drop=True)  # Таблица без геометрии.
-    rivals = top["конкурентов в радиусе"]                                       # Конкуренты у каждого кандидата.
-    return {"name": NAME, "layer": top.to_crs(4326)[["конкурентов в радиусе", "geometry"]],  # Результат функции для сервиса.
-            "column": "конкурентов в радиусе", "table": table,
-            "text": f"{city}: в радиусе {RADIUS_M} м от мест-кандидатов от {rivals.min()} до {rivals.max()} конкурентов"}
+    top["банкоматов в радиусе"] = [int((shops.distance(c) <= RADIUS_M).sum()) for c in top.centroid]  # Подсчёт.
+    table = top[["потенциал", "банкоматов в радиусе"]].round(2).reset_index(drop=True)  # Таблица без геометрии.
+    rivals = top["банкоматов в радиусе"]                                       # Конкуренты у каждого кандидата.
+    return {"name": NAME, "layer": top.to_crs(4326)[["банкоматов в радиусе", "geometry"]],  # Результат функции для сервиса.
+            "column": "банкоматов в радиусе", "table": table,
+            "text": f"{city}: в радиусе {RADIUS_M} м от мест-кандидатов от {rivals.min()} до {rivals.max()} банковских отделений"}
